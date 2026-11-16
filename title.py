@@ -24,7 +24,7 @@ class Title(arcade.View):
 
     def __init__(self):
         super().__init__(background_color=(20, 20, 40))
-
+        self.background = arcade.load_texture("assets/title_screen.jpeg")
         # MF: TODO: this is just the defaultt map, maybe make it so that the user cannot
         # play without selecting a map, EX: the button doesnt show up until a map is
         # selected
@@ -34,33 +34,45 @@ class Title(arcade.View):
         anchor = self.ui.add(arcade.gui.UIAnchorLayout())
         box = anchor.add(arcade.gui.UIBoxLayout(space_between=20))
 
-        # MF: Map dropdown menu
-        map_dropdown = box.add(arcade.gui.UIDropdown(
-            default=self.selected_map,
-            options=MAPS,
-            width=300,
-            height=50
-        ))
-        @map_dropdown.event('on_change')
-        def on_map_change(event):
-            self.selected_map = event.new_value
+        # Map dropdown menu
+        map_dropdown = anchor.add(
+            arcade.gui.UIDropdown(
+                default=self.selected_map,
+                options=MAPS,
+                width=300,
+                height=45,
+            ),
+            anchor_x="right",
+            anchor_y="center",
+            align_y=140,
+            align_x=-100
+        )
 
-        # MF: Play button
-        play_button = box.add(arcade.gui.UIFlatButton(
-            text="Play Selected", width=200, height=100))
-        @play_button.event("on_click")
-        def play_button_click(_event):
-            # MF: TODO: Pass in thte seleced map to he world, once we get map loading working
-            # self.window.show_view(World(self.seleced_map))
-            self.window.show_view(World())
+        # Play button
+        play_button = anchor.add(
+            arcade.gui.UIFlatButton(
+                text="Play Selected", 
+                width=200, 
+                height=45
+            ),
+            anchor_x="right",
+            anchor_y="center",
+            align_y=40,
+            align_x=-150
+        )
 
-        # MF: Map editor button
-        map_editor_button = box.add(arcade.gui.UIFlatButton(
-            text="Map Editor", width=200, height=100))
-        @map_editor_button.event("on_click")
-        def map_editor_button_click(_event):
-            print("trying to enter map editor")
-            # self.window.show_view(MapEditor())
+        # Map editor button
+        map_editor_button = anchor.add(
+            arcade.gui.UIFlatButton(
+                text="Map Editor", 
+                width=200, 
+                height=45
+            ),
+            anchor_x="right",
+            anchor_y="center",
+            align_y=90,
+            align_x=-150
+        )
 
     def on_show_view(self):
         self.ui.enable()
@@ -70,4 +82,10 @@ class Title(arcade.View):
 
     def on_draw(self):
         self.clear()
+    
+        arcade.draw_texture_rect(
+            self.background,
+            arcade.LBWH(0, 0, self.window.width, self.window.height)
+        )
+    
         self.ui.draw()
