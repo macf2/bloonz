@@ -1,6 +1,7 @@
 import arcade
 from pyglet.math import Vec2
 
+from consts import PROJECTILE_MAX_DISTANCE
 
 class IProjectile(arcade.Sprite):
     '''
@@ -17,15 +18,29 @@ class IProjectile(arcade.Sprite):
         self.speed = 600.0
         self.pierce_left = 1
         self.dead = False
-        self.spawn_position = parent.position
         self.distance_traveled = 0
 
-        self.max_distance = 1.3 * parent.max_range
+        # MF: This is only used for freeze and bomb
+        # it is used to keep track if a projectile is in the middle of 
+        # playing the exploding animation
+        self.exploding = False 
+        self.explode_time_left = 0.0
 
-        self.life_timer = 0.25
+    def explode(self, texture, radius):
+        self.exploding = True
+        self.texture = texture
+        self.width = self.height = radius * 2
+        self.explode_time_left = 0.2
 
     def update(self, dt, bloons):
         if self.dead:
+            return
+
+        # MF: Dont continue updating if its exploding
+        if self.exploding:
+            self.explode_time_left -= dt
+            if self.explode_time_left <= 0.0:
+                self.dead = True
             return
 
         self.position += self.direction * self.speed * dt
@@ -34,7 +49,7 @@ class IProjectile(arcade.Sprite):
         if self.is_off_screen():
             self.dead = True
             return
-        if self.distance_traveled >= self.max_distance:
+        if self.distance_traveled >= PROJECTILE_MAX_DISTANCE:
             self.dead = True
             return
 
@@ -44,15 +59,13 @@ class IProjectile(arcade.Sprite):
 
             self.on_hit(bloon, bloons)
 
+            if self.dead or self.exploding:
+                return
+
             if self.pierce_left <= 0:
                 self.dead = True
                 return
 
-
-        # Expire after the timer not before shot has covered the tower's range
-        self.life_timer -= dt
-        if self.life_timer < 0.0 and self.distance_traveled >= 1.3 * self.parent.target_range:
-            self.dead = True
 
     def on_hit(self, bloon, bloons):
         if not bloon.is_frozen():

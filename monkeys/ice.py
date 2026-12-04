@@ -40,4 +40,5 @@ class IceMonkey(IMonkey):
             direction = Vec2(*target.position) - Vec2(*self.position)
             projectiles.append(FreezeProjectile(self, direction))
             self.time_until_next_shot = self.time_between_shots
+            self.play_throw()
 

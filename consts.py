@@ -7,6 +7,10 @@ GAME_WINDOW_WIDTH = 960
 GAME_WINDOW_HEIGHT = 540
 GAME_WINDOW_TITLE = "Bloonz"
 
+# MF: Projectiles die once they travel this far (the window's diagonal),
+# so they always get cleaned up no matter where they were shot from
+PROJECTILE_MAX_DISTANCE = (GAME_WINDOW_WIDTH ** 2 + GAME_WINDOW_HEIGHT ** 2) ** 0.5
+
 
 
 # MF: Firebase

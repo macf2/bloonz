@@ -1,3 +1,4 @@
+import json
 import math
 import random
 
@@ -35,7 +36,7 @@ BLOON_BY_NAME = {
 
 MONKEY_TYPES = [DartMonkey, TackShooter, BombTower, IceMonkey, SuperMonkey]
 BLOON_TYPES = [RedBloon, BlueBloon, GreenBloon,
-    YellowBloon, BlackBloon, WhiteBloon]
+               YellowBloon, BlackBloon, WhiteBloon]
 
 
 class Stage(Enum):
@@ -57,8 +58,6 @@ class Stage(Enum):
     PRE_ROUND = auto()
     MID_ROUND = auto()
 
-
-import json
 
 class World(arcade.View):
 
@@ -84,6 +83,7 @@ class World(arcade.View):
         self.round = 1
         self.money = 5000
         self.lives = 40
+        self.money_spent = 0
 
         self.mouse_position = Vec2()
         self.held_keys = set()
@@ -92,7 +92,6 @@ class World(arcade.View):
             "rounds.json", self.spawn_bloon)
 
         self.init_ui()
-
 
     def load_map(self, map_folder):
         self.background = arcade.load_texture(
@@ -143,7 +142,7 @@ class World(arcade.View):
             align_x=200,
             align_y=-234
         )
-        
+
         self.round_label = anchor.add(
             arcade.gui.UILabel(
                 text="",
@@ -158,7 +157,6 @@ class World(arcade.View):
             align_y=-268
         )
 
-
         # MF: Start button
         self.start_button = anchor.add(
             arcade.gui.UIFlatButton(
@@ -171,6 +169,7 @@ class World(arcade.View):
             anchor_y="top",
             align_y=-100,
         )
+
         @self.start_button.event("on_click")
         def start_button_click(_event):
             self.start_round()
@@ -212,36 +211,37 @@ class World(arcade.View):
             )
 
             self.side_menu.add(buyable_tower, column=i % 2, row=i // 2)
-            self.menu_items.append((monkey_type, dummy_instance.cost, buyable_tower))
-            
-        #upgrade menu
-            
-        self.upgrade_title = arcade.gui.UILabel("Tower Upgrades", width=130, font_size = 14, bold = True)
-        self.upgrade_buttons  = []
+            self.menu_items.append(
+                (monkey_type, dummy_instance.cost, buyable_tower))
+
+        # upgrade menu
+
+        self.upgrade_title = arcade.gui.UILabel(
+            "Tower Upgrades", width=130, font_size=14, bold=True)
+        self.upgrade_buttons = []
         self.sell_label = arcade.gui.UILabel("", width=130, font_size=14)
-        
+
         for i in range(2):
-            upgrade_button = arcade.gui.UIFlatButton(text = "Upgrade", width=130, height = 130, multiline = True)
+            upgrade_button = arcade.gui.UIFlatButton(
+                text="Upgrade", width=130, height=130, multiline=True)
             self.upgrade_buttons.append(upgrade_button)
             self.bind_upgrade_button(upgrade_button, i)
-            
 
         self.upgrade_menu = anchor.add(arcade.gui.UIBoxLayout(
-            children = [self.upgrade_title, *self.upgrade_buttons, self.sell_label],
-            space_between = 10,
-            width = 150,
-            height = 540, 
-            size_hint = None).with_background(color=(40, 40, 40)).with_padding(all=10),
-        anchor_x="right",
-        anchor_y="center",
+            children=[self.upgrade_title, *
+                      self.upgrade_buttons, self.sell_label],
+            space_between=10,
+            width=150,
+            height=540,
+            size_hint=None).with_background(color=(40, 40, 40)).with_padding(all=10),
+            anchor_x="right",
+            anchor_y="center",
         )
-            
+
         self.upgrade_menu.visible = False
-        
-                        
 
     def bind_upgrade_button(self, button, slot):
-        #so ugrades go in the right slot
+        # so ugrades go in the right slot
         @button.event("on_click")
         def upgrade_button_click(_event):
             self.buy_upgrade(slot)
@@ -256,29 +256,13 @@ class World(arcade.View):
             return
 
         self.money -= upgrade.cost
+        self.money_spent += upgrade.cost
         upgrade.apply(monkey)
         monkey.purchased_upgrades.add(upgrade)
         self.update_ui()
 
     def on_update(self, delta_time):
         self.update_ui()
-
-        keys = self.held_keys
-
-        # MF: TODO: Remove this eventually, because of the map editor
-        # MF: Move the selected nodes
-        dx = 0.0
-        if Key.RIGHT in keys:
-            dx += 1.0
-        if Key.LEFT in keys:
-            dx -= 1.0
-        dy = 0.0
-        if Key.UP in keys:
-            dy += 1.0
-        if Key.DOWN in keys:
-            dy -= 1.0
-        speed = 60 * delta_time
-        self.track.move_selected(dx * speed, dy * speed)
 
         # MF: Per stage updates
         match self.stage:
@@ -381,15 +365,13 @@ class World(arcade.View):
         if not self.round_engine.start_next_round():
             print("No more rounds")
             return
-        
-        
 
         print("Started round")
         self.stage = Stage.MID_ROUND
         self.start_button.visible = False
 
     def check_if_monkey_collides_with_something(self, monkey, position):
-    
+
         can_place = True
 
         # MF: Check intersection with track
@@ -413,6 +395,7 @@ class World(arcade.View):
         else:
             self.monkeys.append(monkey)
             self.money -= monkey.cost
+            self.money_spent += monkey.cost
 
     def update_mid_round(self, dt):
         if self.lives <= 0:
@@ -424,6 +407,7 @@ class World(arcade.View):
         self.round_engine.update(dt)
 
         self.monkeys.update(dt, self.bloons, self.projectiles)
+        self.monkeys.update_animation(dt)
         self.bloons.update(dt, self.track)
         self.projectiles.update(dt, self.bloons)
 
@@ -432,10 +416,9 @@ class World(arcade.View):
         if self.round_engine.spawning_done() and len(self.bloons) == 0:
             self.end_round()
 
-    def spawn_bloon(self, bloon_type): # Nico: spawning with round engine
+    def spawn_bloon(self, bloon_type):  # Nico: spawning with round engine
         self.bloons.append(BLOON_BY_NAME[bloon_type](0.0))
-        
-        
+
     def end_round(self):
         self.projectiles.clear()
         self.money += (100 - self.round)
@@ -445,10 +428,7 @@ class World(arcade.View):
 
         if not self.round_engine.has_next_round():
             print("You win!")
-            self.window.show_view(WinScreen(self.lives))
-    
-
-
+            self.window.show_view(WinScreen(self.lives, self.money_spent))
 
     def remove_dead_entities(self):
         for bloon in list(self.bloons):
@@ -464,9 +444,6 @@ class World(arcade.View):
         for projectile in list(self.projectiles):
             if projectile.dead:
                 projectile.remove_from_sprite_lists()
-
-    ###########################
-    # MF: Unimportant callbacks
 
     def on_show_view(self):
         self.ui.enable()

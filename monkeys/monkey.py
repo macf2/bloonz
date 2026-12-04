@@ -4,6 +4,8 @@ import arcade
 import math
 
 from consts import MONKEY_SELL_RATE
+from textures import load_frames
+
 
 class MonkeyTargetMode(Enum):
     '''
@@ -26,44 +28,52 @@ class IMonkey(arcade.Sprite):
     UPGRADES = []
 
     def __init__(self, position, sprite_path):
-        super().__init__(sprite_path)
+        super().__init__()
+
+        frames = load_frames(sprite_path)
+        self.idle_texture = frames[0]
+        # MF: -1 here so that the tack shooter automatically gets no throwing frame
+        self.throw_texture = frames[-1]
+        self.texture = self.idle_texture
+        # MF: Set after the texture, since assigning a texture resets the size
         self.width = self.height = 48
 
-        # MF: XY position in world
+        self.throw_animation_length = 0.15
+        self.throw_animation_left = 0.0
         self.position = position
-
-        # MF: How much money it costs
         self.cost = 0
-        
-        # MF: How far around self.position are thing excluded from being placed 
         self.collision_radius = 10
-
-        self.max_range = 1000
-
-        # MF: Max range at which a tower can 'see' a bloon
         self.target_range = 100.0
-
         self.time_between_shots = 2.5 / 3.0
         self.time_until_next_shot = 0.0
-
-        # MF: How many bloons the tower has popped
         self.pop_count = 0
-
-        # MF: What bloon the tower targets
         self.targeting_mode = MonkeyTargetMode.CLOSE
-        
-        #Nico: purchased upgrades
+
         self.purchased_upgrades = set()
-    
-        #Nico: pierce as a monkey stat rather than projectile stat so it can be upgraded
+        # Nico: pierce as a monkey stat rather than projectile stat so it can be upgraded
         self.pierce = 1
 
     def sell_value(self):
-        spent = self.cost + sum(upgrade.cost for upgrade in self.purchased_upgrades)
+        spent = self.cost + \
+            sum(upgrade.cost for upgrade in self.purchased_upgrades)
         return int(spent * MONKEY_SELL_RATE)
 
     def update(self, dt, bloons, projectiles):
         pass
+
+    def play_throw(self):
+        # MF: Switches texture to throwing texture
+        self.texture = self.throw_texture
+        self.width = self.height = 48
+        self.throw_animation_left = self.throw_animation_length
+
+    def update_animation(self, delta_time):
+        # MF: counts down until throwing animation is done, then sets the texture back
+        if self.throw_animation_left > 0.0:
+            self.throw_animation_left -= delta_time
+            if self.throw_animation_left <= 0.0:
+                self.texture = self.idle_texture
+                self.width = self.height = 48
 
     def look_at_bloon(self, bloon):
         x_diff = bloon.center_x - self.center_x
@@ -79,11 +89,11 @@ class IMonkey(arcade.Sprite):
         closestResult = arcade.get_closest_sprite(self, bloons)
         if closestResult is None:
             # MF: If there are no bloons, we cant target anything
-            return None 
+            return None
 
         closestBloon, closestDistance = closestResult
 
-        # MF: If the closest bloon is outside of our radius 
+        # MF: If the closest bloon is outside of our radius
         # it doesn't matter what targeting mode we are on
         if self.target_range < closestDistance:
             return None
@@ -137,4 +147,3 @@ class IMonkey(arcade.Sprite):
             case MonkeyTargetMode.LAST:
                 self.look_at_bloon(last)
                 return last
-

@@ -50,6 +50,7 @@ class TackShooter(IMonkey):
                 direction = (math.sin(rad), math.cos(rad))
                 projectiles.append(TackProjectile(self, direction))
             
-            self.time_until_next_shot = self.time_between_shots        
+            self.time_until_next_shot = self.time_between_shots
+            self.play_throw()
         
         

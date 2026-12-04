@@ -4,10 +4,11 @@ import arcade.gui
 
 class WinScreen(arcade.View):
     '''
-        Shown after the last round is cleared.
+
+        This screen is shown after the last round is cleared.
     '''
 
-    def __init__(self, lives_left):
+    def __init__(self, lives_left, money_spent):
         super().__init__(background_color=(20, 40, 20))
 
         self.ui = arcade.gui.UIManager()
@@ -16,6 +17,7 @@ class WinScreen(arcade.View):
 
         box.add(arcade.gui.UILabel(text="You Win!", font_size=48, bold=True))
         box.add(arcade.gui.UILabel(text=f"Lives left: {lives_left}", font_size=20))
+        box.add(arcade.gui.UILabel(text=f"Money spent: {money_spent}", font_size=20))
 
         title_button = box.add(arcade.gui.UIFlatButton(
             text="Back to title", width=200, height=80))
