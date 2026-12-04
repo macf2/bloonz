@@ -341,7 +341,7 @@ class World(arcade.View):
 
     def update_upgrade_buttons(self):
         monkey = self.selected_monkey
-        self.sell_label.text = f"Sell Value: ${monkey.sell_value()}"
+        self.sell_label.text = f"Sell Value: ${monkey.sell_value()} (Right Click Tower to Sell)"
 
         for i, button in enumerate(self.upgrade_buttons):
             if i >= len(monkey.UPGRADES):
