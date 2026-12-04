@@ -14,7 +14,7 @@ FIREBASE_DB_URL = "https://bloonz-default-rtdb.firebaseio.com/"
 MAPS_DIR = Path("assets/maps")
 
 
-SELL_RATE = 0.75
+MONKEY_SELL_RATE = 0.75
 
 
 # MF: Track

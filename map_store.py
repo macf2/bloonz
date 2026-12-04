@@ -25,13 +25,15 @@ def download_map(name):
     return folder
 
 
-def upload_map(folder, name):
+def upload_map_to_firebase(folder, name):
     image = next(folder.glob("*.jpg"))
     points = json.loads((folder / "track.json").read_text())["points"]
 
+    # metadata = json.loads((folder / "map_info.json"))
+
     requests.put(f"{DB}/maps/{name}.json", timeout=10, json={
         "points": points,
-        "image": base64.b64encode(image.read_bytes()).decode(),
+        "image": base64.b64encode(image.read_bytes()).decode()
     }).raise_for_status()
 
     requests.put(f"{DB}/map_list/{name}.json",

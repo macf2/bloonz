@@ -101,6 +101,8 @@ class World(arcade.View):
 
         points = json.loads((map_folder / "track.json").read_text())["points"]
 
+        self.track.collision_radius = 10.0
+
         # MF: SInce points are stored in normalized coordinates relative to window size
         # we have to convert them to pixels
         for x, y in points:
@@ -387,13 +389,11 @@ class World(arcade.View):
         self.start_button.visible = False
 
     def check_if_monkey_collides_with_something(self, monkey, position):
-        # MF: TODO: the +10 is just a magic number for the width of the track
-        # eventuallly we are going to need something configurable per track in the map editor
-        d = monkey.collision_radius + 10
-
+    
         can_place = True
 
         # MF: Check intersection with track
+        d = monkey.collision_radius + self.track.collision_radius
         can_place &= d < self.track.distance_to(position)
 
         # MF: Check collision with other monkey

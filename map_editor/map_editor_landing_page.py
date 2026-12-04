@@ -18,6 +18,8 @@ import arcade
 import arcade.gui
 from track import Track
 
+from map_store import upload_map_to_firebase
+
 WINDOW_WIDTH = 960
 WINDOW_HEIGHT = 540
 WINDOW_TITLE = "Bloonz Map Editor"
@@ -587,6 +589,8 @@ class MapEditorView(arcade.View):
 
         print(f"Map '{self.map_title}' saved!")
         print(f"Location: {map_folder}")
+
+        upload_map_to_firebase(map_folder, self.map_title)
 
     def on_show_view(self):
         self.ui_manager.enable()

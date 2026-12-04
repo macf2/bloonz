@@ -15,6 +15,8 @@ class Track:
         self.nodes: list[Vec2] = []
         self.selected = 0
 
+        self.collision_radius = 0.0
+
         self._cached_draw_samples = None
         self._cached_distance_check_samples = None
 
