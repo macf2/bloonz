@@ -1,6 +1,7 @@
 from enum import Enum, auto
 
 import arcade
+import math
 
 from consts import SELL_RATE
 
@@ -43,8 +44,8 @@ class IMonkey(arcade.Sprite):
         # MF: Max range at which a tower can 'see' a bloon
         self.target_range = 100.0
 
-        self.reload_time = 2.5 / 3.0
-        self.cooldown = 0.0
+        self.time_between_shots = 2.5 / 3.0
+        self.time_until_next_shot = 0.0
 
         # MF: How many bloons the tower has popped
         self.pop_count = 0
@@ -66,49 +67,76 @@ class IMonkey(arcade.Sprite):
     def update(self, dt, bloons, projectiles):
         pass
 
+    def look_at_bloon(self, bloon):
+        x_diff = bloon.center_x - self.center_x
+        y_diff = bloon.center_y - self.center_y
+        angle_rad = math.atan2(y_diff, x_diff)
+        # MF: FIXME: THis is jank, we have to add 90 here because the assets are drawn
+        # facing up, but the math wants them facing right
+        self.angle = -math.degrees(angle_rad) + 90
+
     def target(self, bloons):
+
+        # MF: Get  the closest bloon
+        closestResult = arcade.get_closest_sprite(self, bloons)
+        if closestResult is None:
+            # MF: If there are no bloons, we cant target anything
+            return None 
+
+        closestBloon, closestDistance = closestResult
+
+        # MF: If the closest bloon is outside of our radius 
+        # it doesn't matter what targeting mode we are on
+        if self.target_range < closestDistance:
+            return None
+
+        # MF: If we happen to be on closest, just return this
+        if self.targeting_mode == MonkeyTargetMode.CLOSE:
+            self.look_at_bloon(closestBloon)
+            return closestBloon
+
+        # MF: We are not on closest targeting, but, there are bloons in our radius
+
+        first_t = -100000
+        first = None
+
+        last_t = 1000000
+        last = None
+
+        strongest_rbe = 0
+        strongest = None
+
+        # MF: Loop through all bloons (there are very few, so it doesnt matter)
+        # find the first, strongest, and last bloon in our radius
+        for bloon in bloons:
+            distance = (bloon.position - self.position).length()
+            t = bloon.track_distance
+            rbe = bloon.rbe
+
+            if self.target_range < distance:
+                continue
+
+            if first_t < t:
+                first_t = t
+                first = bloon
+
+            if t < last_t:
+                last_t = t
+                last = bloon
+
+            if strongest_rbe < rbe:
+                strongest_rbe = rbe
+                strongest = bloon
+
+        # MF: return the proper canidate depending on target mode
         match self.targeting_mode:
-
-            case MonkeyTargetMode.CLOSE:
-                result = arcade.get_closest_sprite(self, bloons)
-
-                if result is not None:
-                    bloon, distance = result
-
-                    if distance < self.target_range:
-                        return bloon
-
-                return None
-
-            case MonkeyTargetMode.FIRST:
-                max_t = -10000000
-                b = None
-                for bloon in bloons:
-                    d = (bloon.position - self.position).length()
-                    if d < self.target_range:
-                        if bloon.track_distance > max_t:
-                            max_t = bloon.track_distance
-                            b = bloon
-                return b
-
-            case MonkeyTargetMode.LAST:
-                min_t = 10000000
-                b = None
-                for bloon in bloons:
-                    d = (bloon.position - self.position).length()
-                    if d < self.target_range:
-                        if bloon.track_distance < min_t:
-                            min_t = bloon.track_distance
-                            b = bloon
-                return b
-
             case MonkeyTargetMode.STRONG:
-                b = None
-                max_rbe = -100000000
-                for bloon in bloons:
-                    d = (bloon.position - self.position).length()
-                    if d < self.target_range:
-                        if bloon.rbe > max_rbe:
-                            max_rbe = bloon.rbe
-                            b = bloon
-                return b
+                self.look_at_bloon(strongest)
+                return strongest
+            case MonkeyTargetMode.FIRST:
+                self.look_at_bloon(first)
+                return first
+            case MonkeyTargetMode.LAST:
+                self.look_at_bloon(last)
+                return last
+

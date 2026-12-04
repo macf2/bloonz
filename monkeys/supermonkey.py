@@ -18,23 +18,16 @@ class SuperMonkey(IMonkey):
         self.cost = 4000
         self.radius = 20
         self.target_range = 140
-        self.reload_time = .05
+        self.time_between_shots = .05
 
     def update(self, dt, bloons, projectiles):
-        self.cooldown -= dt
+        self.time_until_next_shot -= dt
 
-        if 0.0 < self.cooldown:
+        if 0.0 < self.time_until_next_shot:
             return
 
-        # MF: TODO: add more than target closest, also make a common method for this in IMonkey
-        closest = arcade.get_closest_sprite(self, bloons)
-        
-        if closest is None:
-            return
-        bloon, distance = closest
-
-        in_range = distance <= self.target_range
-        if in_range:
-            direction = Vec2(*bloon.position) - Vec2(*self.position)
+        target = self.target(bloons)
+        if target:
+            direction = Vec2(*target.position) - Vec2(*self.position)
             projectiles.append(DartProjectile(self, direction))
-            self.cooldown = self.reload_time
+            self.time_until_next_shot = self.time_between_shots

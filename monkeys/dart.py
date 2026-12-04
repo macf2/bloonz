@@ -22,9 +22,9 @@ class DartMonkey(IMonkey):
         self.collision_radius = 10
 
     def update(self, dt, bloons, projectiles):
-        self.cooldown -= dt
+        self.time_until_next_shot -= dt
 
-        if 0.0 < self.cooldown:
+        if 0.0 < self.time_until_next_shot:
             return
 
         target_bloon = self.target(bloons)
@@ -32,4 +32,4 @@ class DartMonkey(IMonkey):
         if target_bloon is not None:
             direction = Vec2(*target_bloon.position) - Vec2(*self.position)
             projectiles.append(DartProjectile(self, direction))
-            self.cooldown = self.reload_time
+            self.time_until_next_shot = self.time_between_shots

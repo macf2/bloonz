@@ -8,7 +8,7 @@ from projectiles.tack import TackProjectile
 
 
 def faster_shooting_upgrade(monkey):
-    monkey.reload_time -= 0.38
+    monkey.time_between_shots -= 0.38
 
 
 def tack_range_upgrade(monkey):
@@ -26,13 +26,13 @@ class TackShooter(IMonkey):
         self.collision_radius = 10
         self.target_range = 75
         self.darts_per_shot = 8
-        self.reload_time = 1.375
+        self.time_between_shots = 1.375
         # Multiplier on the size of the tacks it fires
         self.tack_size = 1.0
 
     def update(self, dt, bloons, projectiles):
-        self.cooldown -= dt
-        if 0.0 < self.cooldown:
+        self.time_until_next_shot -= dt
+        if 0.0 < self.time_until_next_shot:
             return
 
         
@@ -50,6 +50,6 @@ class TackShooter(IMonkey):
                 direction = (math.sin(rad), math.cos(rad))
                 projectiles.append(TackProjectile(self, direction))
             
-            self.cooldown = self.reload_time        
+            self.time_until_next_shot = self.time_between_shots        
         
         
