@@ -8,10 +8,10 @@ class FreezeProjectile(IProjectile):
         self.scale = .075
         self.speed = 165
         self.pierce_left = 1
-        self.blast_radius = 50
+        self.blast_radius = parent.blast_radius
         self.max_targets = 20
-        self.max_distance = parent.range * 1.65
-        self.freeze_time = 1.25
+        self.max_distance = parent.target_range * 1.65
+        self.freeze_time = parent.freeze_time
 
     def on_hit(self,bloon,bloons ):
         hits = 0

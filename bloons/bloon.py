@@ -60,7 +60,8 @@ class IBloon(arcade.Sprite):
     def apply_freeze(self, time):
         if self.freeze_immune:
             return
-        self.freeze_time += time
+        if not self.is_frozen():
+            self.freeze_time += time
 
     def is_frozen(self):
         if self.freeze_time > 0:
