@@ -1,5 +1,6 @@
 import arcade
 import arcade.gui
+from map_editor.map_editor_landing_page import LandingView
 
 from world import World
 
@@ -73,6 +74,9 @@ class Title(arcade.View):
             align_y=90,
             align_x=-150
         )
+        @map_editor_button.event("on_click")
+        def on_map_editor_click(event):
+            self.window.show_view(LandingView(Title))
 
     def on_show_view(self):
         self.ui.enable()
