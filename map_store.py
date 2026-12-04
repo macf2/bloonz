@@ -26,7 +26,11 @@ def download_map(name):
 
 
 def upload_map_to_firebase(folder, name):
-    image = next(folder.glob("*.jpg"))
+    image = next(folder.glob("background.*"), None)
+    if image is None:
+        print("No background image in", folder)
+        return
+
     points = json.loads((folder / "track.json").read_text())["points"]
 
     # metadata = json.loads((folder / "map_info.json"))

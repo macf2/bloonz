@@ -43,6 +43,9 @@ class Title(arcade.View):
             align_y=140,
             align_x=-100
         )
+        @map_dropdown.event("on_change")
+        def on_map_change(event):
+            self.selected_map = event.new_value
 
         # Play button
         play_button = anchor.add(
