@@ -1,5 +1,7 @@
 import arcade
 
+from sprite_utils import start_position_as_vec2
+
 
 class IBloon(arcade.Sprite):
     '''
@@ -9,6 +11,7 @@ class IBloon(arcade.Sprite):
 
     def __init__(self, sprite_path, t):
         super().__init__(sprite_path)
+        start_position_as_vec2(self)
         self.width = self.height = 32
         self.track_distance = t
         self.health = 2

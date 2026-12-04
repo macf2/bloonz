@@ -1,10 +1,9 @@
 from enum import Enum, auto
 
 import arcade
-import math
 
 from consts import MONKEY_SELL_RATE
-from textures import load_frames
+from sprite_utils import load_frames, look_at, start_position_as_vec2
 
 
 class MonkeyTargetMode(Enum):
@@ -27,8 +26,12 @@ class IMonkey(arcade.Sprite):
     '''
     UPGRADES = []
 
+    # MF: Set to False for monkeys that shouldn't turn toward what they shoot (tack)
+    rotates_to_target = True
+
     def __init__(self, position, sprite_path):
         super().__init__()
+        start_position_as_vec2(self)
 
         frames = load_frames(sprite_path)
         self.idle_texture = frames[0]
@@ -59,7 +62,37 @@ class IMonkey(arcade.Sprite):
         return int(spent * MONKEY_SELL_RATE)
 
     def update(self, dt, bloons, projectiles):
-        pass
+        '''
+            MF:
+            Shared shooting loop for every monkey: wait for the reload,
+            find a target, turn toward it, fire, then play the throw frame.
+            Monkeys only define fire() to say what they shoot.
+        '''
+        self.time_until_next_shot -= dt
+        if 0.0 < self.time_until_next_shot:
+            return
+
+        target = self.target(bloons)
+        if target is None:
+            return
+
+        if self.rotates_to_target:
+            look_at(self, target.position)
+
+        self.fire(target, projectiles)
+        self.time_until_next_shot = self.time_between_shots
+        self.play_throw()
+
+    def fire(self, target, projectiles):
+        '''
+            MF:
+            Every monkey must override this.
+            Add whatever projectiles this monkey shoots at target.
+        '''
+        raise NotImplementedError
+
+    def direction_to(self, target):
+        return target.position - self.position
 
     def play_throw(self):
         # MF: Switches texture to throwing texture
@@ -74,14 +107,6 @@ class IMonkey(arcade.Sprite):
             if self.throw_animation_left <= 0.0:
                 self.texture = self.idle_texture
                 self.width = self.height = 48
-
-    def look_at_bloon(self, bloon):
-        x_diff = bloon.center_x - self.center_x
-        y_diff = bloon.center_y - self.center_y
-        angle_rad = math.atan2(y_diff, x_diff)
-        # MF: FIXME: THis is jank, we have to add 90 here because the assets are drawn
-        # facing up, but the math wants them facing right
-        self.angle = -math.degrees(angle_rad) + 90
 
     def target(self, bloons):
 
@@ -100,7 +125,6 @@ class IMonkey(arcade.Sprite):
 
         # MF: If we happen to be on closest, just return this
         if self.targeting_mode == MonkeyTargetMode.CLOSE:
-            self.look_at_bloon(closestBloon)
             return closestBloon
 
         # MF: We are not on closest targeting, but, there are bloons in our radius
@@ -139,11 +163,8 @@ class IMonkey(arcade.Sprite):
         # MF: return the proper canidate depending on target mode
         match self.targeting_mode:
             case MonkeyTargetMode.STRONG:
-                self.look_at_bloon(strongest)
                 return strongest
             case MonkeyTargetMode.FIRST:
-                self.look_at_bloon(first)
                 return first
             case MonkeyTargetMode.LAST:
-                self.look_at_bloon(last)
                 return last

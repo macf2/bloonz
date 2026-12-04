@@ -19,12 +19,7 @@ class Track:
 
         self._cached_draw_samples = None
         self._cached_distance_check_samples = None
-
-    # MF: TODO: this @property thing is dumb, lets just remove this
-    @property
-    def end(self):
-        return len(self.nodes) - 3.0
-
+        
     def get_length(self):
         # MF: - 3.0 because a track with 4 nodes only has length 1
         return len(self.nodes) - 3.0
@@ -60,8 +55,8 @@ class Track:
         return (p0 * dq1 + p1 * dq2 + p2 * dq3 + p3 * dq4) * 0.5
 
     def _generate_samples(self, step):
-        steps = int(self.end / step)
-        return [self.get_point_at(i * step) for i in range(steps)] + [self.get_point_at(self.end)]
+        steps = int(self.get_length() / step)
+        return [self.get_point_at(i * step) for i in range(steps)] + [self.get_point_at(self.get_length())]
 
     def get_draw_samples(self):
         if not self.is_complete:
@@ -101,7 +96,6 @@ class Track:
         self._cached_draw_samples = None
         self._cached_distance_check_samples = None
 
-    # MF: TODO: These are probably going to get removed when map editor
     @property
     def is_complete(self):
         return TRACK_MIN_NODES <= len(self.nodes)

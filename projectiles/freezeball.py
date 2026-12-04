@@ -1,5 +1,5 @@
 from projectiles.projectile import IProjectile
-from textures import load_frames
+from sprite_utils import load_frames
 
 
 class FreezeProjectile(IProjectile):

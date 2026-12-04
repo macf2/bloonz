@@ -1,7 +1,3 @@
-
-import arcade
-from pyglet.math import Vec2
-
 from monkeys.monkey import IMonkey
 from monkeys.upgrades import Upgrade
 from projectiles.freezeball import FreezeProjectile
@@ -29,16 +25,5 @@ class IceMonkey(IMonkey):
         self.freeze_time = 1.25
         self.blast_radius = 50
 
-    def update(self, dt, bloons, projectiles):
-        self.time_until_next_shot -= dt
-
-        if 0.0 < self.time_until_next_shot:
-            return
-
-        target = self.target(bloons)
-        if target:
-            direction = Vec2(*target.position) - Vec2(*self.position)
-            projectiles.append(FreezeProjectile(self, direction))
-            self.time_until_next_shot = self.time_between_shots
-            self.play_throw()
-
+    def fire(self, target, projectiles):
+        projectiles.append(FreezeProjectile(self, self.direction_to(target)))

@@ -1,6 +1,6 @@
 import math
 
-import arcade
+from pyglet.math import Vec2
 
 from monkeys.monkey import IMonkey
 from monkeys.upgrades import Upgrade
@@ -20,8 +20,10 @@ class TackShooter(IMonkey):
     UPGRADES = [Upgrade("Faster Shooting", 250, faster_shooting_upgrade),
                 Upgrade("Extra Range Tacks", 150, tack_range_upgrade)]
 
+    rotates_to_target = False
+
     def __init__(self, position):
-        super().__init__(position, ":assets:/monkeys/tack.png") 
+        super().__init__(position, ":assets:/monkeys/tack.png")
         self.cost = 325
         self.collision_radius = 10
         self.target_range = 75
@@ -30,27 +32,8 @@ class TackShooter(IMonkey):
         # Multiplier on the size of the tacks it fires
         self.tack_size = 1.0
 
-    def update(self, dt, bloons, projectiles):
-        self.time_until_next_shot -= dt
-        if 0.0 < self.time_until_next_shot:
-            return
-
-        
-        closest = arcade.get_closest_sprite(self, bloons)
-        
-        if closest is None:
-            return
-        bloon, distance = closest
-
-        in_range = distance <= self.target_range
-        if in_range:
-            for i in range(self.darts_per_shot):
-                degree =  i * 360 / self.darts_per_shot 
-                rad = math.radians(degree)
-                direction = (math.sin(rad), math.cos(rad))
-                projectiles.append(TackProjectile(self, direction))
-            
-            self.time_until_next_shot = self.time_between_shots
-            self.play_throw()
-        
-        
+    def fire(self, target, projectiles):
+        for i in range(self.darts_per_shot):
+            rad = math.radians(i * 360 / self.darts_per_shot)
+            direction = Vec2(math.sin(rad), math.cos(rad))
+            projectiles.append(TackProjectile(self, direction))

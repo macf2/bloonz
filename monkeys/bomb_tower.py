@@ -1,6 +1,3 @@
-import arcade
-from pyglet.math import Vec2
-
 from monkeys.monkey import IMonkey
 from monkeys.upgrades import Upgrade
 from projectiles.bomb import BombProjectile
@@ -26,15 +23,5 @@ class BombTower(IMonkey):
         self.time_between_shots = 1.375
         self.blast_radius = 50
 
-    def update(self, dt, bloons, projectiles):
-        self.time_until_next_shot -= dt
-
-        if 0.0 < self.time_until_next_shot:
-            return
-
-        target = self.target(bloons)
-        if target:
-            direction = Vec2(*target.position) - Vec2(*self.position)
-            projectiles.append(BombProjectile(self, direction))
-            self.time_until_next_shot = self.time_between_shots
-            self.play_throw()
+    def fire(self, target, projectiles):
+        projectiles.append(BombProjectile(self, self.direction_to(target)))

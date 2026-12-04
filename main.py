@@ -18,8 +18,9 @@ class Game(arcade.Window):
     def __init__(self):
         super().__init__(GAME_WINDOW_WIDTH, GAME_WINDOW_HEIGHT, GAME_WINDOW_TITLE, update_rate=1 / 60)
 
-        # MF: TODO: Add music when making the finishing touches to game
-        # music = arcade.load_sound(":assets:/music/placeholder.wav")
+        music = arcade.load_sound(":assets:/music/music.mp3", streaming = True)
+        player = arcade.play_sound(music, loop=True)
+
 
     def on_key_press(self, symbol, modifiers):
         if symbol == arcade.key.ESCAPE:

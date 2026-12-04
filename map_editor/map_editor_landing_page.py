@@ -623,7 +623,7 @@ class MapEditorView(arcade.View):
         t = 0.0
         step = 0.02
 
-        while t <= self.track.end:
+        while t <= self.track.get_length():
             points.append(self.track.get_point_at(t))
             t += step
 
