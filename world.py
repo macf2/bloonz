@@ -199,6 +199,52 @@ class World(arcade.View):
 
             self.side_menu.add(buyable_tower, column=i % 2, row=i // 2)
             self.menu_items.append((monkey_type, dummy_instance.cost, buyable_tower))
+            
+        #upgrade menu
+            
+        self.upgrade_title = arcade.gui.UILabel("Tower Upgrades", width=130, font_size = 14, bold = True)
+        self.upgrade_buttons  = []
+        self.sell_label = arcade.gui.UILabel("", width=130, font_size=14)
+        
+        for i in range(2):
+            upgrade_button = arcade.gui.UIFlatButton(text = "Upgrade", width=130, height = 130, multiline = True)
+            self.upgrade_buttons.append(upgrade_button)
+            self.bind_upgrade_button(upgrade_button, i)
+            
+
+        self.upgrade_menu = anchor.add(arcade.gui.UIBoxLayout(
+            children = [self.upgrade_title, *self.upgrade_buttons, self.sell_label],
+            space_between = 10,
+            width = 150,
+            height = 540, 
+            size_hint = None).with_background(color=(40, 40, 40)).with_padding(all=10),
+        anchor_x="right",
+        anchor_y="center",
+        )
+            
+        self.upgrade_menu.visible = False
+        
+                        
+
+    def bind_upgrade_button(self, button, slot):
+        #so ugrades go in the right slot
+        @button.event("on_click")
+        def upgrade_button_click(_event):
+            self.buy_upgrade(slot)
+
+    def buy_upgrade(self, slot):
+        monkey = self.selected_monkey
+        if monkey is None or slot >= len(monkey.UPGRADES):
+            return
+
+        upgrade = monkey.UPGRADES[slot]
+        if upgrade in monkey.purchased_upgrades or self.money < upgrade.cost:
+            return
+
+        self.money -= upgrade.cost
+        upgrade.apply(monkey)
+        monkey.purchased_upgrades.add(upgrade)
+        self.update_ui()
 
     def on_update(self, delta_time):
         self.update_ui()
@@ -279,6 +325,35 @@ class World(arcade.View):
         self.money_label.text = f"{self.money}"
         self.lives_label.text = f"{self.lives}"
         self.round_label.text = f"Round {self.round} / {len(self.round_engine.rounds)}"
+        # Money changes mid round, so what is affordable can change at any time
+        if self.selected_monkey:
+            self.update_upgrade_buttons()
+
+    def select_monkey(self, monkey=None):
+        self.selected_monkey = monkey
+        self.upgrade_menu.visible = monkey is not None
+        self.side_menu.visible = monkey is None
+
+        if monkey is None:
+            return
+        self.upgrade_title.text = type(monkey).__name__
+        self.update_upgrade_buttons()
+
+    def update_upgrade_buttons(self):
+        monkey = self.selected_monkey
+        self.sell_label.text = f"Sell Value: ${monkey.sell_value()}"
+
+        for i, button in enumerate(self.upgrade_buttons):
+            if i >= len(monkey.UPGRADES):
+                button.text = "No upgrade"
+                button.disabled = True
+                continue
+
+            upgrade = monkey.UPGRADES[i]
+            bought = upgrade in monkey.purchased_upgrades
+            price = "Bought" if bought else f"${upgrade.cost}"
+            button.text = f"{upgrade.name}\n{price}"
+            button.disabled = bought or self.money < upgrade.cost
 
     def go_to_title(self):
         # MF: TODO: do something about circular dependency
@@ -396,25 +471,31 @@ class World(arcade.View):
 
             if hits:
                 monkey = hits[0]
+                self.money += monkey.sell_value()
                 monkey.kill()
-                self.selected_monkey = None
+                self.select_monkey()
 
             return
 
         # Nico: Next check if clicking menu
-        for monkey_type, cost, buyable_tower in self.menu_items:
-            if buyable_tower.rect.point_in_rect((x, y)):
-                if self.money >= cost:
-                    self.placing = monkey_type
-                    self.ghost = monkey_type(self.mouse_position)
-                    self.ghost.alpha = 128
-                    self.selected_monkey = None
-                    print(self.placing)
-                return
+        if self.side_menu.visible:
+            for monkey_type, cost, buyable_tower in self.menu_items:
+                if buyable_tower.rect.point_in_rect((x, y)):
+                    if self.money >= cost:
+                        self.placing = monkey_type
+                        self.ghost = monkey_type(self.mouse_position)
+                        self.ghost.alpha = 128
+                        self.select_monkey()
+                        print(self.placing)
+                    return
+
+        # Clicks on the upgrade panel's background should not deselect
+        if self.upgrade_menu.visible and self.upgrade_menu.rect.point_in_rect((x, y)):
+            return
 
         # Nico: Otherwise try to select a monkey on the map
         hits = arcade.get_sprites_at_point((x, y), self.monkeys)
-        self.selected_monkey = hits[0] if hits else None
+        self.select_monkey(hits[0] if hits else None)
 
     def on_mouse_motion(self, x, y, dx, dy):
         self.mouse_position = Vec2(x, y)

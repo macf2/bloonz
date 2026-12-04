@@ -2,6 +2,8 @@ from enum import Enum, auto
 
 import arcade
 
+from consts import SELL_RATE
+
 
 class MonkeyTargetMode(Enum):
     '''
@@ -21,6 +23,7 @@ class IMonkey(arcade.Sprite):
         MF: 
         General interface that all the monkeys share
     '''
+    UPGRADES = []
 
     def __init__(self, position, sprite_path):
         super().__init__(sprite_path)
@@ -48,6 +51,17 @@ class IMonkey(arcade.Sprite):
 
         # MF: What bloon the tower targets
         self.targeting_mode = MonkeyTargetMode.CLOSE
+        
+        #purchased upgrades
+        
+        self.purchased_upgrades = set()
+        
+        #pierce as a monkey stat rather than projectile stat so it can be upgraded
+        self.pierce = 1
+
+    def sell_value(self):
+        spent = self.cost + sum(upgrade.cost for upgrade in self.purchased_upgrades)
+        return int(spent * SELL_RATE)
 
     def update(self, dt, bloons, projectiles):
         pass

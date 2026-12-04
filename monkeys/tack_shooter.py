@@ -3,10 +3,23 @@ import math
 import arcade
 
 from monkeys.monkey import IMonkey
+from monkeys.upgrades import Upgrade
 from projectiles.tack import TackProjectile
 
 
+def faster_shooting_upgrade(monkey):
+    monkey.reload_time -= 0.38
+
+
+def tack_range_upgrade(monkey):
+    monkey.target_range += 10
+    monkey.tack_size *= 1.3
+
+
 class TackShooter(IMonkey):
+    UPGRADES = [Upgrade("Faster Shooting", 250, faster_shooting_upgrade),
+                Upgrade("Extra Range Tacks", 150, tack_range_upgrade)]
+
     def __init__(self, position):
         super().__init__(position, ":assets:/monkeys/tack.png") 
         self.cost = 325
@@ -14,7 +27,9 @@ class TackShooter(IMonkey):
         self.target_range = 75
         self.darts_per_shot = 8
         self.reload_time = 1.375
-        
+        # Multiplier on the size of the tacks it fires
+        self.tack_size = 1.0
+
     def update(self, dt, bloons, projectiles):
         self.cooldown -= dt
         if 0.0 < self.cooldown:
