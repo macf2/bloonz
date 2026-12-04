@@ -7,7 +7,6 @@ from enum import Enum, auto
 import arcade
 import arcade.color as Color
 import arcade.gui
-import arcade.key as Key
 from pyglet.math import Vec2
 
 from bloons.black import BlackBloon
@@ -68,8 +67,6 @@ class World(arcade.View):
         Its what you probably think of when you imagine actually 'playing the game'.
     '''
 
-    # MF: TODO: take in a map to load, once we get map loading working
-    # def __init__(self, map_to_load):
     def __init__(self, map_folder):
         super().__init__()
 
@@ -115,6 +112,11 @@ class World(arcade.View):
         self.ui = arcade.gui.UIManager()
         anchor = self.ui.add(arcade.gui.UIAnchorLayout())
 
+        # MF: FIXME: Jankeyness: the tower menu takes up the right side, so anything
+        # in the right corners is pushed left of it by this much
+        # this cna probably be fixed by using a camera object
+        side_menu_offset = -(150 + 10)
+
         self.money_label = anchor.add(
             arcade.gui.UILabel(
                 text="",
@@ -125,8 +127,8 @@ class World(arcade.View):
             ),
             anchor_x="left",
             anchor_y="top",
-            align_x=200,
-            align_y=-200
+            align_x=10,
+            align_y=-10
         )
 
         self.lives_label = anchor.add(
@@ -139,8 +141,8 @@ class World(arcade.View):
             ),
             anchor_x="left",
             anchor_y="top",
-            align_x=200,
-            align_y=-234
+            align_x=10,
+            align_y=-44
         )
 
         self.round_label = anchor.add(
@@ -153,8 +155,8 @@ class World(arcade.View):
             ),
             anchor_x="left",
             anchor_y="top",
-            align_x=200,
-            align_y=-268
+            align_x=10,
+            align_y=-78
         )
 
         # MF: Start button
@@ -164,15 +166,32 @@ class World(arcade.View):
                 width=150,
                 height=100
             ),
-            anchor_x="left",
-            align_x=100,
-            anchor_y="top",
-            align_y=-100,
+            anchor_x="right",
+            align_x=side_menu_offset,
+            anchor_y="bottom",
+            align_y=10,
         )
 
         @self.start_button.event("on_click")
         def start_button_click(_event):
             self.start_round()
+
+        # MF: Back to title button
+        self.title_button = anchor.add(
+            arcade.gui.UIFlatButton(
+                text="Back to title",
+                width=150,
+                height=50
+            ),
+            anchor_x="right",
+            align_x=side_menu_offset,
+            anchor_y="top",
+            align_y=-10,
+        )
+
+        @self.title_button.event("on_click")
+        def title_button_click(_event):
+            self.go_to_title()
 
         # Nico: The menu on the right that holds the buyable towers
         self.side_menu = anchor.add(
@@ -320,9 +339,9 @@ class World(arcade.View):
         self.ui.draw()
 
     def update_ui(self):
-        self.money_label.text = f"{self.money}"
-        self.lives_label.text = f"{self.lives}"
-        self.round_label.text = f"Round {self.round} / {len(self.round_engine.rounds)}"
+        self.money_label.text = f"Money: {self.money}"
+        self.lives_label.text = f"Lives: {self.lives}"
+        self.round_label.text = f"Round: {self.round} / {len(self.round_engine.rounds)}"
         # Money changes mid round, so what is affordable can change at any time
         if self.selected_monkey:
             self.update_upgrade_buttons()
@@ -359,9 +378,6 @@ class World(arcade.View):
         self.window.show_view(Title())
 
     def start_round(self):
-        if not self.track.is_complete:
-            print(f"Track needs at least {TRACK_MIN_NODES} nodes")
-            return
         if not self.round_engine.start_next_round():
             print("No more rounds")
             return
@@ -494,17 +510,6 @@ class World(arcade.View):
 
     def on_key_press(self, symbol, modifiers):
         self.held_keys.add(symbol)
-
-        # MF: TODO: Throw this out in favor of map editor
-        if Key.T == symbol:
-            self.track.add_node(self.mouse_position)
-        if Key.Y == symbol:
-            self.track.cycle_selected()
-
-        # MF: TODO: Eventually add a ui button for this
-        if Key.O == symbol:
-            print("Saving and quiting...")
-            self.go_to_title()
 
     def on_key_release(self, symbol, modifiers):
         self.held_keys.discard(symbol)
