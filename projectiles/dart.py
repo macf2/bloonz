@@ -6,5 +6,5 @@ class DartProjectile(IProjectile):
         super().__init__(parent, direction, ":assets:/projectiles/dart.png")
         self.scale = .075
         self.speed = 600.0
-        self.pierce_left = 1
+        self.pierce_left = parent.pierce
         

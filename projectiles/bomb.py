@@ -8,9 +8,9 @@ class BombProjectile(IProjectile):
         self.scale = .125
         self.speed = 330.0
         self.pierce_left = 1
-        self.blast_radius = 50
+        self.blast_radius = parent.blast_radius
         self.max_targets = 20
-        self.max_distance = parent.range * 1.65
+        self.max_distance = parent.target_range * 1.65
 
     def on_hit(self,bloon,bloons ):
         hits = 0

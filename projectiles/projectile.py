@@ -49,8 +49,9 @@ class IProjectile(arcade.Sprite):
                 return
 
 
+        # Expire after the timer not before shot has covered the tower's range
         self.life_timer -= dt
-        if self.life_timer < 0.0:
+        if self.life_timer < 0.0 and self.distance_traveled >= 1.3 * self.parent.target_range:
             self.dead = True
 
     def on_hit(self, bloon, bloons):
