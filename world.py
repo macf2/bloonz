@@ -34,47 +34,47 @@ BLOON_BY_NAME = {
 }
 
 MONKEY_TYPES = [DartMonkey, TackShooter, BombTower, IceMonkey, SuperMonkey]
-BLOON_TYPES = [RedBloon, BlueBloon, GreenBloon, YellowBloon, BlackBloon, WhiteBloon]
+BLOON_TYPES = [RedBloon, BlueBloon, GreenBloon,
+    YellowBloon, BlackBloon, WhiteBloon]
+
 
 class Stage(Enum):
     '''
-        MF: 
+        MF:
         This represents what stage the world is in.
-        
+
         PRE_ROUND:
-        The round has not started, monkeys are idle, no bloons. 
-        You can place/sell monkeys. 
+        The round has not started, monkeys are idle, no bloons.
+        You can place/sell monkeys.
 
-        MID_ROUND: 
-        You are in the middle of the round. Bloons are spawning. 
-        You can place/sell monkeys. 
+        MID_ROUND:
+        You are in the middle of the round. Bloons are spawning.
+        You can place/sell monkeys.
 
-        This is used in the world.update() method to switch between 
+        This is used in the world.update() method to switch between
         updating the pre/mid round
     '''
     PRE_ROUND = auto()
     MID_ROUND = auto()
 
 
+import json
+
 class World(arcade.View):
 
     '''
-        MF: 
-        This class holds all the logic for the game world. 
+        MF:
+        This class holds all the logic for the game world.
         It is the main screen the player will be in.
         Its what you probably think of when you imagine actually 'playing the game'.
     '''
 
     # MF: TODO: take in a map to load, once we get map loading working
     # def __init__(self, map_to_load):
-    def __init__(self):
+    def __init__(self, map_folder):
         super().__init__()
 
-        # MF: TODO: Load the map, and have self.track and self.background
-        # Be taken from the map, instead of these defaults
-        # self.load_map(map_to_load)
-        self.background = arcade.load_texture(":assets:/maps/map_1/test_map_1.jpg")
-        self.track = Track()
+        self.load_map(map_folder)
 
         self.bloons = arcade.SpriteList()
         self.monkeys = arcade.SpriteList()
@@ -88,12 +88,24 @@ class World(arcade.View):
         self.mouse_position = Vec2()
         self.held_keys = set()
 
-        #round engineS
-        
-        self.round_engine = RoundEngine.from_file("rounds.json", self.spawn_bloon)
-
+        self.round_engine = RoundEngine.from_file(
+            "rounds.json", self.spawn_bloon)
 
         self.init_ui()
+
+
+    def load_map(self, map_folder):
+        self.background = arcade.load_texture(
+            str(map_folder / "background.jpg"))
+        self.track = Track()
+
+        points = json.loads((map_folder / "track.json").read_text())["points"]
+
+        # MF: SInce points are stored in normalized coordinates relative to window size
+        # we have to convert them to pixels
+        for x, y in points:
+            self.track.add_node(
+                (x * self.window.width, y * self.window.height))
 
     def init_ui(self):
         self.selected_monkey = None

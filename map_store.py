@@ -1,0 +1,38 @@
+import base64
+import json
+
+import requests
+
+from consts import FIREBASE_DB_URL, MAPS_DIR
+
+DB = FIREBASE_DB_URL.rstrip("/")
+
+def get_map_list():
+    try:
+        return requests.get(f"{DB}/map_list.json", timeout=10).json() or {}
+    except requests.RequestException as error:
+        print("Could not get maps:", error)
+        return {}
+
+
+def download_map(name):
+    data = requests.get(f"{DB}/maps/{name}.json", timeout=10).json()
+
+    folder = MAPS_DIR / name
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "background.jpg").write_bytes(base64.b64decode(data["image"]))
+    (folder / "track.json").write_text(json.dumps({"points": data["points"]}))
+    return folder
+
+
+def upload_map(folder, name):
+    image = next(folder.glob("*.jpg"))
+    points = json.loads((folder / "track.json").read_text())["points"]
+
+    requests.put(f"{DB}/maps/{name}.json", timeout=10, json={
+        "points": points,
+        "image": base64.b64encode(image.read_bytes()).decode(),
+    }).raise_for_status()
+
+    requests.put(f"{DB}/map_list/{name}.json",
+                 timeout=10, json=True).raise_for_status()

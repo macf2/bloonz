@@ -1,4 +1,4 @@
-
+from pathlib import Path
 
 
 # MF: Main game
@@ -8,6 +8,10 @@ GAME_WINDOW_HEIGHT = 540
 GAME_WINDOW_TITLE = "Bloonz"
 
 
+
+# MF: Firebase
+FIREBASE_DB_URL = "https://bloonz-default-rtdb.firebaseio.com/"
+MAPS_DIR = Path("assets/maps")
 
 
 SELL_RATE = 0.75
