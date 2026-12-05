@@ -8,6 +8,10 @@ def epic_range_upgrade(monkey):
 
 
 class SuperMonkey(IMonkey):
+    """
+        MF: Obligatory pylint class docstring
+        Isnt it obvious what this does?
+    """
     UPGRADES = [Upgrade("Epic Range", 2400, epic_range_upgrade)]
 
     def __init__(self, position):

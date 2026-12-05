@@ -1,4 +1,8 @@
 
+from map_store import upload_map_to_firebase
+from track import Track
+import arcade.gui
+import arcade
 import json
 from pathlib import Path
 import sys
@@ -14,11 +18,6 @@ import math
 parent_dir = Path(__file__).resolve().parent.parent
 sys.path.append(str(parent_dir))
 
-import arcade
-import arcade.gui
-from track import Track
-
-from map_store import upload_map_to_firebase
 
 WINDOW_WIDTH = 960
 WINDOW_HEIGHT = 540
@@ -33,6 +32,8 @@ MAPS_FOLDER = parent_dir / "assets" / "maps"
 DEFAULT_BACKGROUND = MAPS_FOLDER / "default_map_select.png"
 
 # Return folders containing saved maps
+
+
 def get_saved_maps():
 
     MAPS_FOLDER.mkdir(parents=True, exist_ok=True)
@@ -49,12 +50,16 @@ def get_saved_maps():
     return sorted(maps)
 
 # Remove characters that cannot be used in folder names
+
+
 def clean_map_name(name):
 
     name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "", name)
     return name.strip(" .") or "Untitled Map"
 
 # What is seen when the landing page is loaded
+
+
 class LandingView(arcade.View):
 
     def __init__(self, title_view_class):
@@ -431,8 +436,10 @@ class MapEditorView(arcade.View):
 
         # Load the saved tower exclusion radius (older maps default to 40).
         try:
-            saved_radius = float(map_info.get("tower_exclusion_radius", MAX_EXCLUSION_RADIUS))
-            self.exclusion_radius = max(0.0, min(saved_radius, MAX_EXCLUSION_RADIUS))
+            saved_radius = float(map_info.get(
+                "tower_exclusion_radius", MAX_EXCLUSION_RADIUS))
+            self.exclusion_radius = max(
+                0.0, min(saved_radius, MAX_EXCLUSION_RADIUS))
         except (TypeError, ValueError):
             self.exclusion_radius = MAX_EXCLUSION_RADIUS
 
@@ -678,7 +685,7 @@ class MapEditorView(arcade.View):
         self.draw_exclusion_zone()
 
         # Draw spline
-        self.track.draw(draw_editing_nodes = True)
+        self.track.draw(draw_editing_nodes=True)
 
         # Draw UI
         self.ui_manager.draw()
@@ -686,6 +693,7 @@ class MapEditorView(arcade.View):
     """
     Theses are the functions that control the mouse when interacting with the spline in the map editor
     """
+
     def on_mouse_press(self, x, y, button, modifiers):
 
         if button != arcade.MOUSE_BUTTON_LEFT:

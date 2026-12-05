@@ -62,12 +62,6 @@ class IMonkey(arcade.Sprite):
         return int(spent * MONKEY_SELL_RATE)
 
     def update(self, dt, bloons, projectiles):
-        '''
-            MF:
-            Shared shooting loop for every monkey: wait for the reload,
-            find a target, turn toward it, fire, then play the throw frame.
-            Monkeys only define fire() to say what they shoot.
-        '''
         self.time_until_next_shot -= dt
         if 0.0 < self.time_until_next_shot:
             return
@@ -84,11 +78,6 @@ class IMonkey(arcade.Sprite):
         self.play_throw()
 
     def fire(self, target, projectiles):
-        '''
-            MF:
-            Every monkey must override this.
-            Add whatever projectiles this monkey shoots at target.
-        '''
         raise NotImplementedError
 
     def direction_to(self, target):
@@ -111,21 +100,21 @@ class IMonkey(arcade.Sprite):
     def target(self, bloons):
 
         # MF: Get  the closest bloon
-        closestResult = arcade.get_closest_sprite(self, bloons)
-        if closestResult is None:
+        closest_result = arcade.get_closest_sprite(self, bloons)
+        if closest_result is None:
             # MF: If there are no bloons, we cant target anything
             return None
 
-        closestBloon, closestDistance = closestResult
+        closest_bloon, closest_distance = closest_result
 
         # MF: If the closest bloon is outside of our radius
         # it doesn't matter what targeting mode we are on
-        if self.target_range < closestDistance:
+        if self.target_range < closest_distance:
             return None
 
         # MF: If we happen to be on closest, just return this
         if self.targeting_mode == MonkeyTargetMode.CLOSE:
-            return closestBloon
+            return closest_bloon
 
         # MF: We are not on closest targeting, but, there are bloons in our radius
 

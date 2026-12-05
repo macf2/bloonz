@@ -13,6 +13,10 @@ def wide_freeze_upgrade(monkey):
 
 
 class IceMonkey(IMonkey):
+    """
+        MF: Obligatory pylint class docstring
+        Isnt it obvious what this does?
+    """
     UPGRADES = [Upgrade("Long Freeze Time", 450, long_freeze_upgrade),
                 Upgrade("Wide Freeze Radius", 300, wide_freeze_upgrade)]
 

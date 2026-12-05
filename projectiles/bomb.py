@@ -3,7 +3,9 @@ from sprite_utils import load_frames
 
 
 class BombProjectile(IProjectile):
-
+    """
+        MF: Projectile that the bomb shooter shoots
+    """
     def __init__(self, parent, direction):
         frames = load_frames(":assets:/projectiles/bomb.png")
         self.regular_texture = frames[0]

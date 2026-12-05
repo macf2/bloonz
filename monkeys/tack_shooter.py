@@ -17,6 +17,10 @@ def tack_range_upgrade(monkey):
 
 
 class TackShooter(IMonkey):
+    """
+        MF: Obligatory pylint class docstring
+        Isnt it obvious what this does?
+    """
     UPGRADES = [Upgrade("Faster Shooting", 250, faster_shooting_upgrade),
                 Upgrade("Extra Range Tacks", 150, tack_range_upgrade)]
 

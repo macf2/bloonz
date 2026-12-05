@@ -3,7 +3,9 @@ from sprite_utils import load_frames
 
 
 class FreezeProjectile(IProjectile):
-
+    """
+        MF: Projectile that the ice monkey shoots
+    """
     def __init__(self, parent, direction):
         frames = load_frames(":assets:/projectiles/freeze_orb.png")
         self.regular_texture = frames[0]
