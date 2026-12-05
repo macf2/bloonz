@@ -1,6 +1,7 @@
 import math
 
 import arcade
+from PIL import Image, ImageOps
 from pyglet.math import Vec2
 
 
@@ -8,6 +9,12 @@ def start_position_as_vec2(sprite):
     # MF: All sprites position should use this for consitency to avoid the
     # Vec2(*vector) syntax everywhere
     sprite._position = Vec2(*sprite._position)
+
+
+def make_texture_grayscale(texture):
+    image = texture.image.convert("RGBA")
+    gray = ImageOps.grayscale(image)
+    return arcade.Texture(Image.merge("RGBA", (gray, gray, gray, image.getchannel("A"))))
 
 
 def load_frames(sprite_path):

@@ -83,15 +83,15 @@ class Track:
 
         return min(distances)
 
-    def draw(self):
+    def draw(self, draw_editing_nodes=False):
         if self.is_complete:
             arcade.draw_line_strip(
                 self.get_draw_samples(), (100, 100, 100), line_width=self.collision_radius)
 
-        # MF: Commenting this out for now that we have the map editor
-        for i, node in enumerate(self.nodes):
-            color = Color.RED if i == self.selected else Color.BLUE
-            arcade.draw_point(node.x, node.y, color, 10)
+        if draw_editing_nodes:
+            for i, node in enumerate(self.nodes):
+                color = Color.RED if i == self.selected else Color.BLUE
+                arcade.draw_point(node.x, node.y, color, 10)
 
     def _clear_cached_samples(self):
         self._cached_draw_samples = None

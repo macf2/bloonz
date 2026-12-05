@@ -678,7 +678,7 @@ class MapEditorView(arcade.View):
         self.draw_exclusion_zone()
 
         # Draw spline
-        self.track.draw()
+        self.track.draw(draw_editing_nodes = True)
 
         # Draw UI
         self.ui_manager.draw()

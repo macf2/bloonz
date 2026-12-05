@@ -2,6 +2,7 @@ import json
 import math
 import random
 
+from dataclasses import dataclass
 from enum import Enum, auto
 
 import arcade
@@ -24,6 +25,7 @@ from win_screen import WinScreen
 from track import Track
 from consts import TRACK_MIN_NODES
 from round_engine import RoundEngine
+from sprite_utils import make_texture_grayscale
 BLOON_BY_NAME = {
     "red": RedBloon,
     "blue": BlueBloon,
@@ -36,6 +38,21 @@ BLOON_BY_NAME = {
 MONKEY_TYPES = [DartMonkey, TackShooter, BombTower, IceMonkey, SuperMonkey]
 BLOON_TYPES = [RedBloon, BlueBloon, GreenBloon,
                YellowBloon, BlackBloon, WhiteBloon]
+
+
+@dataclass
+class MenuItem:
+    '''
+        MF:
+        One buyable monkey in the shop on the right
+    '''
+    monkey_type: type
+    cost: int
+    widget: arcade.gui.UIWidget
+    icon: arcade.gui.UIImage
+    label: arcade.gui.UILabel
+    texture: arcade.Texture
+    grayed_texture: arcade.Texture
 
 
 class Stage(Enum):
@@ -78,12 +95,11 @@ class World(arcade.View):
 
         self.stage = Stage.PRE_ROUND
         self.round = 1
-        self.money = 5000
+        self.money = 650
         self.lives = 40
         self.money_spent = 0
 
         self.mouse_position = Vec2()
-        self.held_keys = set()
 
         self.round_engine = RoundEngine.from_file(
             "rounds.json", self.spawn_bloon)
@@ -230,8 +246,15 @@ class World(arcade.View):
             )
 
             self.side_menu.add(buyable_tower, column=i % 2, row=i // 2)
-            self.menu_items.append(
-                (monkey_type, dummy_instance.cost, buyable_tower))
+            self.menu_items.append(MenuItem(
+                monkey_type=monkey_type,
+                cost=dummy_instance.cost,
+                widget=buyable_tower,
+                icon=icon,
+                label=label,
+                texture=dummy_instance.texture,
+                grayed_texture=make_texture_grayscale(dummy_instance.texture),
+            ))
 
         # upgrade menu
 
@@ -342,6 +365,14 @@ class World(arcade.View):
         self.money_label.text = f"Money: {self.money}"
         self.lives_label.text = f"Lives: {self.lives}"
         self.round_label.text = f"Round: {self.round} / {len(self.round_engine.rounds)}"
+
+        # MF: color monkeys in shop gray if oyu cant afford them
+        for item in self.menu_items:
+            affordable = item.cost <= self.money
+            item.icon.texture = item.texture if affordable else item.grayed_texture
+            item.label.update_font(
+                font_color=Color.WHITE if affordable else Color.GRAY)
+
         # Money changes mid round, so what is affordable can change at any time
         if self.selected_monkey:
             self.update_upgrade_buttons()
@@ -484,9 +515,10 @@ class World(arcade.View):
 
         # Nico: Next check if clicking menu
         if self.side_menu.visible:
-            for monkey_type, cost, buyable_tower in self.menu_items:
-                if buyable_tower.rect.point_in_rect((x, y)):
-                    if self.money >= cost:
+            for item in self.menu_items:
+                monkey_type = item.monkey_type
+                if item.widget.rect.point_in_rect((x, y)):
+                    if self.money >= item.cost:
                         self.placing = monkey_type
                         self.ghost = monkey_type(self.mouse_position)
                         self.ghost.alpha = 128
@@ -507,12 +539,6 @@ class World(arcade.View):
 
     def on_mouse_drag(self, x, y, _dx, _dy, _buttons, _modifiers):
         self.mouse_position = Vec2(x, y)
-
-    def on_key_press(self, symbol, modifiers):
-        self.held_keys.add(symbol)
-
-    def on_key_release(self, symbol, modifiers):
-        self.held_keys.discard(symbol)
 
     def on_mouse_release(self, x, y, button, modifiers):
         if self.placing:
