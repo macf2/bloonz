@@ -19,6 +19,7 @@ from bloons.yellow import YellowBloon
 from monkeys.bomb_tower import BombTower
 from monkeys.dart import DartMonkey
 from monkeys.ice import IceMonkey
+from monkeys.monkey import MonkeyTargetMode
 from monkeys.supermonkey import SuperMonkey
 from monkeys.tack_shooter import TackShooter
 from win_screen import WinScreen
@@ -269,9 +270,16 @@ class World(arcade.View):
             self.upgrade_buttons.append(upgrade_button)
             self.bind_upgrade_button(upgrade_button, i)
 
+        self.target_button = arcade.gui.UIFlatButton(
+            text="Target: Close", width=130, height=40)
+
+        @self.target_button.event("on_click")
+        def target_button_click(_event):
+            self.cycle_targeting_mode()
+
         self.upgrade_menu = anchor.add(arcade.gui.UIBoxLayout(
             children=[self.upgrade_title, *
-                      self.upgrade_buttons, self.sell_label],
+                      self.upgrade_buttons, self.target_button, self.sell_label],
             space_between=10,
             width=150,
             height=540,
@@ -387,9 +395,19 @@ class World(arcade.View):
         self.upgrade_title.text = type(monkey).__name__
         self.update_upgrade_buttons()
 
+    def cycle_targeting_mode(self):
+        monkey = self.selected_monkey
+        if monkey is None:
+            return
+        modes = list(MonkeyTargetMode)
+        index = modes.index(monkey.targeting_mode)
+        monkey.targeting_mode = modes[(index + 1) % len(modes)]
+        self.update_upgrade_buttons()
+
     def update_upgrade_buttons(self):
         monkey = self.selected_monkey
-        self.sell_label.text = f"Sell Value: ${monkey.sell_value()} (Right Click Tower to Sell)"
+        self.target_button.text = f"Target: {monkey.targeting_mode.name.title()}"
+        self.sell_label.text = f"Sell Value: ${monkey.sell_value()} \n (Right Click Tower to Sell)"
 
         for i, button in enumerate(self.upgrade_buttons):
             if i >= len(monkey.UPGRADES):
