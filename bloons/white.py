@@ -3,6 +3,10 @@ from bloons.yellow import YellowBloon
 
 
 class WhiteBloon(IBloon):
+    """
+        MF: White bloon
+        is immune to freezing
+    """
     def __init__(self, t):
         super().__init__(":assets:/bloons/white.png", t)
         self.rbe = 11

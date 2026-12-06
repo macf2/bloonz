@@ -9,7 +9,8 @@ INITIALS_LENGTH = 3
 
 class ScoreScreen(arcade.View):
     '''
-        Arcade style high score screen
+        Arcade style high score screen to enter your initials into 
+        so your score and initials can be uploaded to the firebase
     '''
 
     def __init__(self, map_name, score, won, lives_left, money_spent):

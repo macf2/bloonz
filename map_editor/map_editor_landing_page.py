@@ -1,18 +1,19 @@
-
-from map_store import upload_map_to_firebase
-from track import Track
-import arcade.gui
-import arcade
 import json
-from pathlib import Path
-import sys
-import shutil
-import tkinter as tk
-from tkinter import filedialog
-import subprocess
 import platform
+import sys
 import re
 import math
+import subprocess
+import shutil
+from pathlib import Path
+import tkinter as tk
+from tkinter import filedialog
+
+import arcade.gui
+import arcade
+
+from track import Track
+from map_store import upload_map_to_firebase
 
 # Add the parent bloonz folder to Python's search path
 parent_dir = Path(__file__).resolve().parent.parent
@@ -61,6 +62,13 @@ def clean_map_name(name):
 
 
 class LandingView(arcade.View):
+
+    """
+        MF: 
+        The page that shows up when people click the map editor button on the main menu
+        You are met with a menu of maps to edit, or you can make a new one
+        Creating a new map or editing an existing one will bring you to the map editor
+    """
 
     def __init__(self, title_view_class):
         super().__init__()
@@ -162,7 +170,7 @@ class LandingView(arcade.View):
         )
 
         @edit_button.event("on_click")
-        def on_edit(event):
+        def on_edit(_event):
             selected = self.map_dropdown.value
 
             if selected in get_saved_maps():
@@ -188,7 +196,7 @@ class LandingView(arcade.View):
         )
 
         @new_button.event("on_click")
-        def on_new(event):
+        def on_new(_event):
             self.window.show_view(
                 MapEditorView(
                     title_view_class=self.title_view_class
@@ -210,7 +218,7 @@ class LandingView(arcade.View):
         )
 
         @back_button.event("on_click")
-        def on_back(event):
+        def on_back(_event):
             self.window.show_view(self.title_view_class())
 
         # Position of back to title button
@@ -259,6 +267,10 @@ class LandingView(arcade.View):
 
 
 class MapEditorView(arcade.View):
+    """
+        MF: 
+        The map editor screen itself
+    """
     def __init__(self, map_name=None, title_view_class=None):
         super().__init__()
         self.title_view_class = title_view_class
@@ -331,7 +343,7 @@ class MapEditorView(arcade.View):
         )
 
         @image_button.event("on_click")
-        def on_image(event):
+        def on_image(_event):
             self.select_image()
 
         anchor.add(
@@ -381,7 +393,7 @@ class MapEditorView(arcade.View):
         )
 
         @save_button.event("on_click")
-        def on_save(event):
+        def on_save(_event):
             self.save_map()
 
         # Position of save button
@@ -401,7 +413,7 @@ class MapEditorView(arcade.View):
         )
 
         @back_button.event("on_click")
-        def on_back(event):
+        def on_back(_event):
             self.window.show_view(
                 LandingView(self.title_view_class)
             )
@@ -417,7 +429,7 @@ class MapEditorView(arcade.View):
         self.ui_manager.add(anchor)
 
     # Loading existing map
-    # TODO: This might make more sense in track.py i just needed it here
+    # This might make more sense in track.py i just needed it here
     def load_map(self, map_name):
         map_folder = self.maps_folder / map_name
 
@@ -428,7 +440,7 @@ class MapEditorView(arcade.View):
             print("Map information file not found.")
             return
 
-        with open(info_path, "r") as file:
+        with open(info_path, "r", encoding="utf-8") as file:
             map_info = json.load(file)
 
         self.map_title = map_info.get("title", map_name)
@@ -461,7 +473,7 @@ class MapEditorView(arcade.View):
 
         if track_path.exists():
 
-            with open(track_path, "r") as file:
+            with open(track_path, "r", encoding="utf-8") as file:
                 track_data = json.load(file)
 
             for point in track_data.get("points", []):
@@ -474,7 +486,7 @@ class MapEditorView(arcade.View):
         print(f"Loaded map: {map_name}")
 
     # Select background image
-    # TODO: Should work for both Mac and Windows but only tested on Mac
+    # Should work for both Mac and Windows but only tested on Mac
     def select_image(self):
         image_path = None
 
@@ -579,7 +591,7 @@ class MapEditorView(arcade.View):
             ]
         }
 
-        with open(map_folder / "track.json", "w") as file:
+        with open(map_folder / "track.json", "w", encoding="utf-8") as file:
             json.dump(track_data, file, indent=4)
 
         # Save map information
@@ -589,7 +601,7 @@ class MapEditorView(arcade.View):
             "tower_exclusion_radius": self.exclusion_radius
         }
 
-        with open(map_folder / "map_info.json", "w") as file:
+        with open(map_folder / "map_info.json", "w", encoding="utf-8") as file:
             json.dump(map_info, file, indent=4)
 
         self.map_name = folder_name
@@ -690,10 +702,8 @@ class MapEditorView(arcade.View):
         # Draw UI
         self.ui_manager.draw()
 
-    """
-    Theses are the functions that control the mouse when interacting with the spline in the map editor
-    """
-
+    # Theses are the functions that control the mouse
+    # when interacting with the spline in the map editor
     def on_mouse_press(self, x, y, button, modifiers):
 
         if button != arcade.MOUSE_BUTTON_LEFT:
@@ -730,7 +740,7 @@ class MapEditorView(arcade.View):
             self.track.selected = None
             self.track.add_node((x, y))
 
-    def on_mouse_drag(self, x, y, dx, dy, buttons, modifiers):
+    def on_mouse_drag(self, _x, _y, dx, dy, _buttons, _modifiers):
         if self.dragging:
             self.track.move_selected(dx, dy)
 

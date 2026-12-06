@@ -14,8 +14,7 @@ def bomb_range_upgrade(monkey):
 
 class BombTower(IMonkey):
     """
-        MF: Obligatory pylint class docstring
-        Isnt it obvious what this does?
+        MF: the bomb shooter tower
     """
     UPGRADES = [Upgrade("Bigger Bombs", 650, bigger_bombs_upgrade),
                 Upgrade("Extra Range Bombs", 250, bomb_range_upgrade)]

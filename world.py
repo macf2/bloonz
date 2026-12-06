@@ -1,6 +1,4 @@
 import json
-import math
-import random
 
 from dataclasses import dataclass
 from enum import Enum, auto
@@ -25,7 +23,6 @@ from monkeys.supermonkey import SuperMonkey
 from monkeys.tack_shooter import TackShooter
 from score_screen import ScoreScreen
 from track import Track
-from consts import TRACK_MIN_NODES
 from round_engine import RoundEngine
 from sprite_utils import make_texture_grayscale
 BLOON_BY_NAME = {

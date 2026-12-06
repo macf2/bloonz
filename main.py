@@ -25,7 +25,7 @@ class Game(arcade.Window):
         )
 
         music = arcade.load_sound(":assets:/music/music.mp3", streaming=True)
-        player = arcade.play_sound(music, loop=True)
+        arcade.play_sound(music, loop=True)
 
     def on_key_press(self, symbol, modifiers):
         if symbol == arcade.key.ESCAPE:

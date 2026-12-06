@@ -8,6 +8,9 @@ from pyglet.math import Vec2
 def start_position_as_vec2(sprite):
     # MF: All sprites position should use this for consitency to avoid the
     # Vec2(*vector) syntax everywhere
+    # I ran into a weird problem where the position was a tuple type
+    # which means it did not support math operations
+    # so for consitency, do this in every sprite constructor
     sprite._position = Vec2(*sprite._position)
 
 
@@ -38,7 +41,7 @@ def is_off_screen(sprite):
     window = arcade.get_window()
     off_screen = False
     off_screen |= sprite.right < 0
-    off_screen |= window.width < sprite.left 
+    off_screen |= window.width < sprite.left
     off_screen |= sprite.top < 0
     off_screen |= window.height < sprite.bottom
     return off_screen

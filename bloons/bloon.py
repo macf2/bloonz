@@ -18,19 +18,18 @@ class IBloon(arcade.Sprite):
         self.rbe = 1
         self.speed = 60.0
         self.freeze_time = 0.0
-        
+
         self.explosion_immune = False
         self.freeze_immune = False
 
-
         # MF: Because the bloon is responsible for handling its own update, we
-        # need a way of relaying certain things back to the work. Right now, 
-        # the way we do this is by setting a boolean flag, then the world 
+        # need a way of relaying certain things back to the work. Right now,
+        # the way we do this is by setting a boolean flag, then the world
         # loops through all bloons at the end of the update step and checks these flags
         self.dead = False
         self.leaked = False
 
-    def get_children(self, track):
+    def get_children(self, _track):
         """Bloons spawned when this one is popped."""
         return []
 

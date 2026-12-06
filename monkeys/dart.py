@@ -1,6 +1,5 @@
-from monkeys.monkey import IMonkey
 from projectiles.dart import DartProjectile
-
+from monkeys.monkey import IMonkey
 from monkeys.upgrades import Upgrade
 
 
@@ -15,8 +14,7 @@ def pierce_upgrade(monkey):
 
 class DartMonkey(IMonkey):
     """
-        MF: Obligatory pylint class docstring
-        Isnt it obvious what this does?
+        MF: The dart monkey tower
     """
     UPGRADES = [Upgrade("Piercing Darts", 210, pierce_upgrade),
                 Upgrade("Long Range Darts", 100, range_upgrade)]

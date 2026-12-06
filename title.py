@@ -28,7 +28,7 @@ class Title(arcade.View):
 
         self.ui = arcade.gui.UIManager()
         anchor = self.ui.add(arcade.gui.UIAnchorLayout())
-        box = anchor.add(arcade.gui.UIBoxLayout(space_between=20))
+        _box = anchor.add(arcade.gui.UIBoxLayout(space_between=20))
 
         # Map dropdown menu
         map_dropdown = anchor.add(
@@ -81,7 +81,7 @@ class Title(arcade.View):
         )
 
         @map_editor_button.event("on_click")
-        def on_map_editor_click(event):
+        def on_map_editor_click(_event):
             self.window.show_view(LandingView(Title))
 
     def on_show_view(self):

@@ -1,11 +1,39 @@
 import json
 
-rounds = [
-    [{"type": "red", "count": 5, "interval": 0.2}, {"wait": 2.0}],
-]
+# rounds = [
+#     [{"type": "red", "count": 5, "interval": 0.2}, {"wait": 2.0}],
+# ]
 
 
 class RoundEngine:
+    """
+        MF: 
+        The class responsible for spawning bloons
+
+        a round is an array of round events
+
+        round events are made up of:
+        type - the type of bloon (ie red, blue, yellow)
+        count - how many bloons of type
+        interval - how many seconds between each spawn do you wait
+        wait - wait X seconds without doing anything
+
+        EX:  
+
+        array of rounds:
+        rounds = [
+            invidual round:
+            [
+                round events:
+                {"type": "red", "count": 5, "interval": 0.2}, 
+                {"wait": 2.0}
+            ],
+        ]
+
+        this is one round that spawns a red bloon every 0.2 seconds up to 5 spawned.
+
+    """
+
     def __init__(self, rounds, on_spawn):
         self.rounds = rounds
         self.on_spawn = on_spawn
@@ -19,7 +47,7 @@ class RoundEngine:
 
     @classmethod
     def from_file(cls, path, on_spawn):
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             rounds = json.load(f)
         return cls(rounds, on_spawn)
 

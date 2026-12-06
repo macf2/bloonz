@@ -5,6 +5,7 @@ import arcade.color as Color
 from pyglet.math import Vec2
 from consts import TRACK_MIN_NODES, TRACK_CLOSEST_POINT_STEP, TRACK_DRAW_STEP
 
+
 class Track:
     '''
         MF: 
@@ -19,7 +20,7 @@ class Track:
 
         self._cached_draw_samples = None
         self._cached_distance_check_samples = None
-        
+
     def get_length(self):
         # MF: - 3.0 because a track with 4 nodes only has length 1
         return len(self.nodes) - 3.0
@@ -49,14 +50,17 @@ class Track:
         dq4 = 3.0 * t2 - 2.0 * t
 
         # MF: TODO: Add a minimum size for it to be so that you cant divide by zero
-        # we ran into this bug when you plcae 3 nodes ontop of eachother so the dervivative evaluates to 
+        # we ran into this bug when you plcae 3 nodes ontop
+        # of eachother so the dervivative evaluates to
         # zero and divideby zero error
 
         return (p0 * dq1 + p1 * dq2 + p2 * dq3 + p3 * dq4) * 0.5
 
     def _generate_samples(self, step):
         steps = int(self.get_length() / step)
-        return [self.get_point_at(i * step) for i in range(steps)] + [self.get_point_at(self.get_length())]
+        result = [self.get_point_at(i * step) for i in range(steps)]
+        result.append(self.get_point_at(self.get_length()))
+        return result
 
     def get_draw_samples(self):
         if not self.is_complete:
@@ -117,11 +121,11 @@ class Track:
     def delete_selected(self):
         if self.nodes:
             self.nodes.pop(self.selected)
-    
+
             # Keep selected index valid
             if self.nodes:
                 self.selected = min(self.selected, len(self.nodes) - 1)
             else:
                 self.selected = 0
-    
+
             self._clear_cached_samples()

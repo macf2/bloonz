@@ -25,7 +25,7 @@
 # SELECTION_DISTANCE = 15
 # MAX_EXCLUSION_RADIUS = 40.0
 
-# # Class representing the map editor window 
+# # Class representing the map editor window
 # # where the spline is placed and custom map image is uploaded
 # class MapEditor(arcade.Window):
 
@@ -76,7 +76,7 @@
 #         self.ui_manager = arcade.gui.UIManager()
 #         self.ui_manager.enable()
 
-#         # Side bar 
+#         # Side bar
 #         anchor = arcade.gui.UIAnchorLayout()
 
 #         # Map title label
@@ -321,8 +321,8 @@
 #             json.dump(data, file, indent=4)
 
 #         # Save map info
-#         # TODO: We might not need this since the maps file name is its title 
-#         # but could make sense to keep since it would be easier to read a JSON 
+#         # TODO: We might not need this since the maps file name is its title
+#         # but could make sense to keep since it would be easier to read a JSON
 #         # if we need this information for anything
 #         map_info = {
 #             "title": self.map_title,
@@ -476,11 +476,11 @@
 #             self.dragging = False
 
 #     def on_key_press(self, symbol, modifiers):
-    
+
 #         # Don't delete nodes while typing in either text field
 #         if self.title_input.active or self.radius_input.active:
 #             return
-    
+
 #         if symbol in (
 #             arcade.key.DELETE,
 #             arcade.key.BACKSPACE

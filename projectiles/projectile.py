@@ -78,7 +78,7 @@ class IProjectile(arcade.Sprite):
                 self.dead = True
                 return
 
-    def on_hit(self, bloon, bloons):
+    def on_hit(self, bloon, _bloons):
         if not bloon.is_frozen():
             bloon.pop(self.parent)
             self.pierce_left -= 1

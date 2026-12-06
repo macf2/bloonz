@@ -38,7 +38,6 @@ def get_top_scores(map_name, count=10):
         print("Could not get scores:", error)
         return []
 
-    
     if not saved_scores:
         return []
 
