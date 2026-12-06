@@ -4,6 +4,7 @@ import random
 
 from dataclasses import dataclass
 from enum import Enum, auto
+from pathlib import Path
 
 import arcade
 import arcade.color as Color
@@ -22,7 +23,7 @@ from monkeys.ice import IceMonkey
 from monkeys.monkey import MonkeyTargetMode
 from monkeys.supermonkey import SuperMonkey
 from monkeys.tack_shooter import TackShooter
-from win_screen import WinScreen
+from score_screen import ScoreScreen
 from track import Track
 from consts import TRACK_MIN_NODES
 from round_engine import RoundEngine
@@ -88,6 +89,7 @@ class World(arcade.View):
     def __init__(self, map_folder):
         super().__init__()
 
+        self.map_name = Path(map_folder).name
         self.load_map(map_folder)
 
         self.bloons = arcade.SpriteList()
@@ -262,7 +264,8 @@ class World(arcade.View):
         self.upgrade_title = arcade.gui.UILabel(
             "Tower Upgrades", width=130, font_size=14, bold=True)
         self.upgrade_buttons = []
-        self.sell_label = arcade.gui.UILabel("", width=130, font_size=14)
+        self.sell_label = arcade.gui.UILabel(
+            "", width=130, height=60, font_size=14, multiline=True)
 
         for i in range(2):
             upgrade_button = arcade.gui.UIFlatButton(
@@ -421,6 +424,11 @@ class World(arcade.View):
             button.text = f"{upgrade.name}\n{price}"
             button.disabled = bought or self.money < upgrade.cost
 
+    def show_score_screen(self, won):
+        score = (self.round - 1) * 100 + max(self.lives, 0) * 10
+        self.window.show_view(ScoreScreen(
+            self.map_name, score, won, max(self.lives, 0), self.money_spent))
+
     def go_to_title(self):
         # MF: TODO: do something about circular dependency
         from title import Title
@@ -465,7 +473,7 @@ class World(arcade.View):
     def update_mid_round(self, dt):
         if self.lives <= 0:
             print("you are dead!")
-            self.go_to_title()
+            self.show_score_screen(won=False)
             return
 
         # Round engine
@@ -493,7 +501,7 @@ class World(arcade.View):
 
         if not self.round_engine.has_next_round():
             print("You win!")
-            self.window.show_view(WinScreen(self.lives, self.money_spent))
+            self.show_score_screen(won=True)
 
     def remove_dead_entities(self):
         for bloon in list(self.bloons):
