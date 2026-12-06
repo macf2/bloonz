@@ -27,6 +27,10 @@ class IProjectile(arcade.Sprite):
         self.pierce_left = 1
         self.dead = False
 
+        # Projectiles disappear after flying the distance their shooter allows
+        self.max_distance = parent.projectile_distance
+        self.distance_travelled = 0.0
+
         # MF: This is only used for freeze and bomb
         # it is used to keep track if a projectile is in the middle of
         # playing the exploding animation
@@ -51,6 +55,11 @@ class IProjectile(arcade.Sprite):
             return
 
         self.position += self.direction * self.speed * dt
+
+        self.distance_travelled += self.speed * dt
+        if self.distance_travelled >= self.max_distance:
+            self.dead = True
+            return
 
         if is_off_screen(self):
             self.dead = True

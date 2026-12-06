@@ -5,6 +5,7 @@ from projectiles.dart import DartProjectile
 
 def epic_range_upgrade(monkey):
     monkey.target_range += 100
+    monkey.projectile_distance += 100
 
 
 class SuperMonkey(IMonkey):
@@ -19,6 +20,7 @@ class SuperMonkey(IMonkey):
         self.cost = 4000
         self.radius = 20
         self.target_range = 140
+        self.projectile_distance = 400
         self.time_between_shots = .05
 
     def fire(self, target, projectiles):

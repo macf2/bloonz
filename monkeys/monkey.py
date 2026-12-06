@@ -47,6 +47,8 @@ class IMonkey(arcade.Sprite):
         self.cost = 0
         self.collision_radius = 10
         self.target_range = 100.0
+        # How far this monkey's projectiles fly before disappearing (BTD1 values)
+        self.projectile_distance = 140.0
         self.time_between_shots = 2.5 / 3.0
         self.time_until_next_shot = 0.0
         self.pop_count = 0

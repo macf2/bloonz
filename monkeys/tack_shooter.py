@@ -13,6 +13,7 @@ def faster_shooting_upgrade(monkey):
 
 def tack_range_upgrade(monkey):
     monkey.target_range += 10
+    monkey.projectile_distance += 10
     monkey.tack_size *= 1.3
 
 
@@ -31,6 +32,7 @@ class TackShooter(IMonkey):
         self.cost = 325
         self.collision_radius = 10
         self.target_range = 75
+        self.projectile_distance = 80
         self.darts_per_shot = 8
         self.time_between_shots = 1.375
         # Multiplier on the size of the tacks it fires

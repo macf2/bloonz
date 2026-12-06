@@ -6,6 +6,7 @@ from monkeys.upgrades import Upgrade
 
 def range_upgrade(monkey):
     monkey.target_range += 25
+    monkey.projectile_distance += 25
 
 
 def pierce_upgrade(monkey):

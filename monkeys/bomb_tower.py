@@ -9,6 +9,7 @@ def bigger_bombs_upgrade(monkey):
 
 def bomb_range_upgrade(monkey):
     monkey.target_range += 20
+    monkey.projectile_distance += 20
 
 
 class BombTower(IMonkey):
@@ -24,6 +25,7 @@ class BombTower(IMonkey):
         self.cost = 900
         self.radius = 10
         self.target_range = 120
+        self.projectile_distance = 198
         self.time_between_shots = 1.375
         self.blast_radius = 50
 

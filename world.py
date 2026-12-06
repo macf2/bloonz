@@ -265,7 +265,10 @@ class World(arcade.View):
             "Tower Upgrades", width=130, font_size=14, bold=True)
         self.upgrade_buttons = []
         self.sell_label = arcade.gui.UILabel(
-            "", width=130, height=60, font_size=14, multiline=True)
+            "", width=130, height=20, font_size=14, bold=True)
+        self.sell_hint = arcade.gui.UILabel(
+            "Right-click tower to sell", width=130, height=30, font_size=10,
+            text_color=(170, 170, 170), multiline=True)
 
         for i in range(2):
             upgrade_button = arcade.gui.UIFlatButton(
@@ -282,7 +285,8 @@ class World(arcade.View):
 
         self.upgrade_menu = anchor.add(arcade.gui.UIBoxLayout(
             children=[self.upgrade_title, *
-                      self.upgrade_buttons, self.target_button, self.sell_label],
+                      self.upgrade_buttons, self.target_button, self.sell_label,
+                      self.sell_hint],
             space_between=10,
             width=150,
             height=540,
@@ -410,7 +414,7 @@ class World(arcade.View):
     def update_upgrade_buttons(self):
         monkey = self.selected_monkey
         self.target_button.text = f"Target: {monkey.targeting_mode.name.title()}"
-        self.sell_label.text = f"Sell Value: ${monkey.sell_value()} \n (Right Click Tower to Sell)"
+        self.sell_label.text = f"Sell: ${monkey.sell_value()}"
 
         for i, button in enumerate(self.upgrade_buttons):
             if i >= len(monkey.UPGRADES):

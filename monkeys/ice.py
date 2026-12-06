@@ -9,6 +9,7 @@ def long_freeze_upgrade(monkey):
 
 def wide_freeze_upgrade(monkey):
     monkey.target_range += 15
+    monkey.projectile_distance += 15
     monkey.blast_radius *= 1.2
 
 
@@ -25,6 +26,7 @@ class IceMonkey(IMonkey):
         self.cost = 850
         self.radius = 10
         self.target_range = 80
+        self.projectile_distance = 200
         self.time_between_shots = 2.5
         self.freeze_time = 1.25
         self.blast_radius = 50
