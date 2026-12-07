@@ -1,5 +1,5 @@
 {
-    "title": "MF testing map",
     "background": "background.png",
-    "tower_exclusion_radius": 20.0
+    "title": "MF testing map",
+    "tower_exclusion_radius": 40.0
 }

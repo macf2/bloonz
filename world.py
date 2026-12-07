@@ -109,11 +109,12 @@ class World(arcade.View):
     def load_map(self, map_folder):
         self.background = arcade.load_texture(
             str(map_folder / "background.jpg"))
-        self.track = Track()
 
         points = json.loads((map_folder / "track.json").read_text())["points"]
 
-        self.track.collision_radius = 10.0
+        map_info = json.loads((map_folder / "map_info.json").read_text())
+
+        self.track = Track(map_info["tower_exclusion_radius"])
 
         # MF: SInce points are stored in normalized coordinates relative to window size
         # we have to convert them to pixels

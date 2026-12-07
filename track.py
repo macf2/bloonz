@@ -12,11 +12,11 @@ class Track:
         This class represents a catmull rom spline. 
     '''
 
-    def __init__(self):
+    def __init__(self, collision_radius=0.0):
         self.nodes: list[Vec2] = []
         self.selected = 0
 
-        self.collision_radius = 0.0
+        self.collision_radius = collision_radius
 
         self._cached_draw_samples = None
         self._cached_distance_check_samples = None
@@ -90,7 +90,7 @@ class Track:
     def draw(self, draw_editing_nodes=False):
         if self.is_complete:
             arcade.draw_line_strip(
-                self.get_draw_samples(), (100, 100, 100), line_width=self.collision_radius)
+                self.get_draw_samples(), (100, 100, 100), line_width=self.collision_radius * 2)
 
         if draw_editing_nodes:
             for i, node in enumerate(self.nodes):
