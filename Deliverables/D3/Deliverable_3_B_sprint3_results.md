@@ -13,3 +13,6 @@ I worked on improving the UI of the game adding a title screen with a better lay
 We didn't add any of our optionals because of time.
 
 # Nico:
+I worked on making the towers all have upgrades just like the real game which was a success. If you click a tower, you will see 1-2 upgrades you can unlock for it. Upgrading a tower also increases it's sell on value. I also made the round engine that replicates the original 50 rounds, so now each round has different bloon spawns that it reads from a JSON and the game gets harder as it goes on. The round engine is built out to be expandable. I also implemented the win/loss screen with arcade style highscore recording, the highscore is calculated based on the round you reached and the amount of lives you had left.
+
+We achieved all of our main goals for the sprint but did not implement the optional add ons, such as custom rounds and more towers, however, none of these are in the base game to begin with.
