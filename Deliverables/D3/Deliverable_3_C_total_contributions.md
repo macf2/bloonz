@@ -12,3 +12,6 @@ Instructions: One person from each team: by Sunday, 12/6, submit a document crea
 - In sprit 3: Overhauled the UI, further polished the map editor, added the ability for there to be an exclusion radius around the balloons path of travel
 
 # Nico:
+Sprint 1: Implemented the placeable tower and side menu, allowing users to place monkeys click and drag from menu.
+Sprint 2: I implemented all of the different towers with their different attacks, I also created all of the different bloon types.
+Sprint 3: I implemented the full round engine, which controls how many bloons spawn each round pulling from a JSON file. I also implemented the ability to upgrade all of the towers and the relevant pieces that came with that (side menu changes, increasing sell on value etc). I also made it so you can switch the tower's targeting type. Lastly, I made it so at the end of a game win/lose, you can enter your intials and your highscore for that map is recorded into Firebase.
