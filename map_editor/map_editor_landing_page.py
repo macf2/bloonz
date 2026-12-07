@@ -277,6 +277,11 @@ class MapEditorView(arcade.View):
 
         self.maps_folder = MAPS_FOLDER
 
+        # Save pop up variables
+        self.show_save_pop_up = False
+        self.save_pop_up_timer = 0.0
+        self.save_pop_up_duration = 2.0
+
         self.map_title = "Untitled Map"
         self.selected_image_path = DEFAULT_BACKGROUND
         self.background = arcade.load_texture(
@@ -395,7 +400,7 @@ class MapEditorView(arcade.View):
         @save_button.event("on_click")
         def on_save(_event):
             self.save_map()
-
+            
         # Position of save button
         anchor.add(
             save_button,
@@ -403,6 +408,18 @@ class MapEditorView(arcade.View):
             anchor_y="top",
             align_x=20,
             align_y=-280
+        )
+
+        # Saved map pop up
+        self.save_text = arcade.Text(
+            text= "MAP SAVED",
+            x=self.width / 2,
+            y=self.height / 2,
+            color=arcade.color.WHITE,
+            font_size=50,
+            bold=True,
+            anchor_x="center",
+            anchor_y="center"
         )
 
         # Back button
@@ -609,7 +626,22 @@ class MapEditorView(arcade.View):
         print(f"Map '{self.map_title}' saved!")
         print(f"Location: {map_folder}")
 
+        # Change save pop up to relevant map name
+        self.save_text.text = f"Map '{self.map_title}' saved!"
+
+        # show the pop up for the set amount of time
+        self.show_save_pop_up = True
+        self.save_pop_up_timer = self.save_pop_up_duration
+
         upload_map_to_firebase(map_folder, self.map_title)
+
+    # Updates the save pop up timer and hides the message when time runs out.
+    def on_update(self, delta_time):
+        if self.show_save_pop_up:
+            self.save_pop_up_timer -= delta_time
+
+            if self.save_pop_up_timer <= 0:
+                self.show_save_pop_up = False
 
     def on_show_view(self):
         self.ui_manager.enable()
@@ -701,6 +733,10 @@ class MapEditorView(arcade.View):
 
         # Draw UI
         self.ui_manager.draw()
+
+        # Draw save map pop up
+        if self.show_save_pop_up:
+            self.save_text.draw()
 
     # Theses are the functions that control the mouse
     # when interacting with the spline in the map editor
