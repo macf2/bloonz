@@ -8,5 +8,8 @@ I did some pylint cleaning, you cant see this in the final product. I did some w
 In our sprint 3 goals we listed custom rounds and towers as an optional nice to have. We did not implement any custom rounds or towers outside of what is in the real bloons game. However, we designed our code in a way where that is easy to do. 
 
 # Isaac: 
+I worked on improving the UI of the game adding a title screen with a better layout and some cover art. I also added the ability to put an exclusion radius around the path the balloons travel on so you can't place monkey's directly next to the balloon path. You can see this feature when you run main.py select the default map and press "Play selected" to play the game. You can also go into the map editor by running main.py selecting map editor and either select an existing map to edit or create a new one. Place the spline with your mouse and edit the exclusion radius in the side menu. To delete nodes click the node with your mouse and press backspace give the map a title and save it then go play. The max radius is 40 anything more was to wide and not putting a limit on could crash computers if you accidentally input to large of a number.
+
+We didn't add any of our optionals because of time.
 
 # Nico:
